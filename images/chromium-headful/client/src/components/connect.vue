@@ -115,8 +115,13 @@
         displayname = this.$accessor.displayname || usr
       }
 
-      // KERNEL: auto-login
-      this.$accessor.login({ displayname: 'kernel', password: 'admin' })
+      // xDev Browser: upstream tự đăng nhập bằng mật khẩu cứng 'admin', tức ai mở được cổng live view
+      // là điều khiển được trình duyệt đã đăng nhập. Ở đây mật khẩu lấy từ `?pwd=` hoặc hỏi người dùng,
+      // khớp với NEKO_MEMBER_MULTIUSER_ADMIN_PASSWORD đặt lúc chạy container.
+      if (!password) {
+        password = window.prompt('xDev Browser — mật khẩu live view / live view password') || ''
+      }
+      this.$accessor.login({ displayname: displayname || 'xdev', password })
       this.autoPassword = null
     }
 
