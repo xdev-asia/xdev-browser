@@ -1,6 +1,19 @@
 <template>
   <div class="connect">
     <div class="window">
+      <!-- xDev Browser: ô mật khẩu thật. `window.prompt` bị nhiều trình duyệt nhúng chặn ("prompt() is not
+           supported"), và khi đó trang chỉ còn màu đen. -->
+      <form class="xdev-login" v-if="!connecting" @submit.stop.prevent="login">
+        <label for="xdev-live-password">xDev Browser — mật khẩu live view / live view password</label>
+        <input
+          id="xdev-live-password"
+          type="password"
+          v-model="password"
+          autocomplete="current-password"
+          autofocus
+        />
+        <button type="submit" :disabled="!password">Đăng nhập / Sign in</button>
+      </form>
       <div class="loader" v-if="connecting">
         <img src="../assets/images/logo.svg" alt="loading" aria-hidden="true" class="kernel-logo" />
         <div class="loading-bar">
@@ -45,6 +58,51 @@
           b {
             font-weight: 900;
           }
+        }
+      }
+
+      .xdev-login {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        width: 320px;
+        padding: 24px;
+        border-radius: 8px;
+        background: $background-secondary;
+        color: $text-normal;
+
+        label {
+          font-size: 14px;
+        }
+
+        input {
+          padding: 8px 10px;
+          border: 1px solid rgba(255, 255, 255, 0.24);
+          border-radius: 4px;
+          background: $background-tertiary;
+          color: $text-normal;
+          font-size: 14px;
+        }
+
+        input:focus-visible,
+        button:focus-visible {
+          outline: 2px solid $style-primary;
+          outline-offset: 2px;
+        }
+
+        button {
+          padding: 8px 10px;
+          border: none;
+          border-radius: 4px;
+          background: $style-primary;
+          color: #fff;
+          font-weight: 600;
+          cursor: pointer;
+        }
+
+        button:disabled {
+          opacity: 0.5;
+          cursor: not-allowed;
         }
       }
 
@@ -118,10 +176,10 @@
       // xDev Browser: upstream tự đăng nhập bằng mật khẩu cứng 'admin', tức ai mở được cổng live view
       // là điều khiển được trình duyệt đã đăng nhập. Ở đây mật khẩu lấy từ `?pwd=` hoặc hỏi người dùng,
       // khớp với NEKO_MEMBER_MULTIUSER_ADMIN_PASSWORD đặt lúc chạy container.
-      if (!password) {
-        password = window.prompt('xDev Browser — mật khẩu live view / live view password') || ''
+      // Không có `?pwd=` thì KHÔNG tự đăng nhập: để form ở trên hiện ra cho người dùng nhập.
+      if (password) {
+        this.$accessor.login({ displayname: displayname || 'xdev', password })
       }
-      this.$accessor.login({ displayname: displayname || 'xdev', password })
       this.autoPassword = null
     }
 
@@ -156,16 +214,8 @@
         password = this.autoPassword
       }
 
-      if (this.displayname == '') {
-        this.$swal({
-          title: this.$t('connect.error') as string,
-          text: this.$t('connect.empty_displayname') as string,
-          icon: 'error',
-        })
-        return
-      }
-
-      this.$accessor.login({ displayname: this.displayname, password })
+      if (!password) return
+      this.$accessor.login({ displayname: this.displayname || 'xdev', password })
       this.autoPassword = null
     }
 

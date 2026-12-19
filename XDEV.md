@@ -12,7 +12,8 @@ và dựng service `xdev-browser` trong `compose.yaml` của Studio (profile `br
 Sửa mã nguồn:
 
 - `images/chromium-headful/client/src/components/connect.vue`: upstream tự đăng nhập live view bằng
-  mật khẩu cứng `admin`. Fork lấy mật khẩu từ `?pwd=` hoặc hỏi người dùng.
+  mật khẩu cứng `admin`. Fork hiện ô mật khẩu ngay trong trang (hoặc lấy từ `?pwd=`). Không dùng
+  `window.prompt`: trình duyệt nhúng chặn nó ("prompt() is not supported") và trang chỉ còn màu đen.
 - `images/chromium-headful/client/public/index.html`: tiêu đề "xDev Browser".
 - `images/chromium-headful/supervisor/services/neko.conf`: neko không chạy khi
   `NEKO_MEMBER_MULTIUSER_ADMIN_PASSWORD` trống hoặc bằng `admin` (biến rỗng làm neko rơi về `admin`).
