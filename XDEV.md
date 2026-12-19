@@ -14,12 +14,14 @@ Sửa mã nguồn:
 - `images/chromium-headful/client/src/components/connect.vue`: upstream tự đăng nhập live view bằng
   mật khẩu cứng `admin`. Fork lấy mật khẩu từ `?pwd=` hoặc hỏi người dùng.
 - `images/chromium-headful/client/public/index.html`: tiêu đề "xDev Browser".
+- `images/chromium-headful/supervisor/services/neko.conf`: neko không chạy khi
+  `NEKO_MEMBER_MULTIUSER_ADMIN_PASSWORD` trống hoặc bằng `admin` (biến rỗng làm neko rơi về `admin`).
 
 Còn lại nằm ở cách Studio chạy image:
 
 | Upstream (`run-docker.sh`) | xDev Browser (compose của Studio) | Lý do |
 |---|---|---|
-| `--privileged` | Chỉ `cap_add: SYS_ADMIN` | Đủ cho sandbox của Chromium; không cần docker-in-docker. |
+| `--privileged` | `cap_drop: ALL` + `SYS_ADMIN, SYS_CHROOT, CHOWN, DAC_OVERRIDE, FOWNER, SETUID, SETGID, KILL` | Đủ cho sandbox Chromium và supervisord; thiếu `SYS_CHROOT` thì zygote chết. |
 | Publish `9222` (CDP) và `444→10001` (API) | Không publish; API chỉ trong mạng docker `browser` (internal) | API chạy được mã tuỳ ý (`/process/exec`, `/playwright/execute`). |
 | Live view neko mật khẩu admin `admin` | Mật khẩu ngẫu nhiên qua `NEKO_MEMBER_MULTIUSER_ADMIN_PASSWORD`, cổng chỉ bind `127.0.0.1` | Live view điều khiển được trình duyệt đã đăng nhập. |
 | `--remote-allow-origins=*` | Bỏ | Cờ này cho trang web trong chính trình duyệt mở websocket CDP tới `localhost:9222`. |
