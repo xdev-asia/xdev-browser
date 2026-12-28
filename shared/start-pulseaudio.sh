@@ -21,6 +21,9 @@ chmod 700 /tmp/runtime-kernel
 # module-native-protocol-unix may fail to bind, and the container wrapper's socket
 # wait could pass on the dead socket and start chromium before the daemon is back.
 rm -f "$PULSE_SOCKET"
+# Same for the PID file: when its number belongs to some other process after a container
+# restart, pulseaudio exits with "Daemon already running" and audio comes up 10s late.
+rm -f /tmp/runtime-kernel/pulse/pid
 
 # Constants are passed into the inner (single-quoted) script via env so the
 # topology is defined once at the top of this file.
