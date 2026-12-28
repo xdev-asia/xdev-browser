@@ -3,6 +3,7 @@ package main
 import (
 	"bufio"
 	"fmt"
+	"net"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -46,10 +47,14 @@ func supervisorctl(verb string, progs ...string) {
 	_ = cmd.Run() // a service that fails to come up will surface via readiness checks
 }
 
+// waitForSocket blocks until something accepts connections on the unix socket.
+// The file alone proves nothing: a container killed without a clean shutdown
+// keeps the socket files of its last run.
 func waitForSocket(path string, timeout time.Duration) {
 	deadline := time.Now().Add(timeout)
 	for time.Now().Before(deadline) {
-		if fi, err := os.Stat(path); err == nil && fi.Mode()&os.ModeSocket != 0 {
+		if c, err := net.DialTimeout("unix", path, 200*time.Millisecond); err == nil {
+			_ = c.Close()
 			return
 		}
 		time.Sleep(20 * time.Millisecond)
